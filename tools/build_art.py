@@ -89,14 +89,16 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
+        "#": pbr_material("Fur", "#936947"), # body
+        "b": pbr_material("Accent", "#C29A7A"),
+        "~": pbr_material("Dark", "#000000"),
         "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
         "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
         "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
-        "s": pbr_material("Stone", "#9e9883", roughness=0.85),
-        "t": pbr_material("Moss", "#6f8558", roughness=0.9),
+        "s": pbr_material("Stone", "#605e53", roughness=0.85),
+        "t": pbr_material("Moss", "#4A875A", roughness=0.3),
         "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
-        "f": pbr_material("Food", "#f05451")
+        "f": pbr_material("Hotdog", "#f05451", emission="#f2bf3a", strength=0.01)
     })
 
 
@@ -127,61 +129,76 @@ def voxels(bm, layers, below_ground=0):
 
 def build_head(bm):
     voxels(bm, ["""
+        ....
+        ....
+        #..#
+        ....
+        """, """
+        .~~.
+        ~##~
         .##.
-        ####
-        ####
         .##.
         """, """
         ....
-        e##e
-        .##.
-        .##.
-        """, """
-        ....
-        ....
-        *..*
+        ~..~
+        ~..~
         ....
         """])
 
 
 def build_straight(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        .##.
-        .##.
+        ....
+        ....
+        ....
+        ....
         """, """
-        ....
-        .*..
-        ....
-        .*..
+        .##.
+        .##.
+        .##.
+        .##.
         """])
 
 
 def build_turn(bm):
     voxels(bm, ["""
         ....
+        ....
+        ....
+        ....
+        """, """
         .###
-        .###
+        .##.
+        .##.
         .##.
         """])
 
 
 def build_tail(bm):
     voxels(bm, ["""
+        ....
+        ....
+        #..#
+        ....
+        """, """
         .##.
         .##.
-        ..#.
-        ..o.
+        .##.
+        ....
+        """, """
+        ....
+        ....
+        ....
+        .~~.
         """])
 
 
 def build_floor(bm):
     voxels(bm, ["""
-        ssst
-        stss
-        ssss
-        tsss
+        ttss
+        ttts
+        sttt
+        sstt
         """], below_ground=1)
 
 
@@ -195,9 +212,17 @@ def build_wall(bm):
 
 def build_food(bm):
     voxels(bm, ["""
-        fff
-        fff
-        fff
+        ...
+        bbb
+        bbb
+        bbb
+        ...
+        """, """
+        .f.
+        .f.
+        .f.
+        .f.
+        .f.
         """])
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
