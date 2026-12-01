@@ -17,8 +17,9 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segments: Array[MeshInstance3D] = []
 var food_instance: MeshInstance3D
 var camera := Camera3D.new()
-var _clock := 0.0
 var scoreboard: Label
+var end_score: Label
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -31,6 +32,13 @@ func _ready() -> void:
 	scoreboard.position = Vector2(16, 16)
 	canvas.add_child(scoreboard)
 	add_child(canvas)
+	end_score = Label.new()
+	end_score.text = ""
+	end_score.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	end_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	end_score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	end_score.add_theme_font_size_override("font_size", 32)
+	canvas.add_child(end_score)
 	_build_stage()
 	_draw_dragon()
 	_draw_food()
@@ -40,7 +48,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
+			if session.game_over:
+				session.restart()
+				end_score.text = ""
+				scoreboard.text = "Score: 0"
 			session.dragon.turn(DIRECTIONS[action])
+			session.run_started = true
 
 
 func _process(delta: float) -> void:
@@ -49,6 +62,12 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		scoreboard.text = "Score: %d" % session.score
+
+		if session.game_over:
+			scoreboard.text = ""
+			end_score.text = (
+				"Game Over!\nFinal Score: %d\nPress an Arrow Key to Try Again" % session.score
+			)
 		_draw_dragon()
 		_draw_food()
 	_follow(delta)

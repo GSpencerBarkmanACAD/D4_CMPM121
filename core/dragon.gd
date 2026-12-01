@@ -7,8 +7,8 @@ const MAX_QUEUED_TURNS := 2
 var size: Vector2i
 var body: Array[Vector2i] = []  # head first
 var heading := Vector2i.RIGHT
-var _turns: Array[Vector2i] = []  # turns wait here until the next tick (Command)
 var tail: Vector2i
+var _turns: Array[Vector2i] = []  # turns wait here until the next tick (Command)
 
 
 func _init(grid_size: Vector2i, length := 4) -> void:
@@ -34,9 +34,10 @@ func tick() -> void:
 	if not _turns.is_empty():
 		heading = _turns.pop_front()
 	var head := body[0] + heading
-	body.push_front(Vector2i(posmod(head.x, size.x), posmod(head.y, size.y)))
+	body.push_front(head)
 	tail = body[body.size() - 1]
 	body.pop_back()
+
 
 func grow() -> void:
 	body.push_back(tail)

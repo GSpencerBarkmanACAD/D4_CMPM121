@@ -11,6 +11,9 @@ var food: Food
 var random = RandomNumberGenerator.new()
 var score = 0
 
+var game_over := false
+var run_started := false
+
 
 func _init(grid_size: Vector2i) -> void:
 	score = 0
@@ -44,5 +47,35 @@ func eatfood() -> void:
 ## own body and with solid tiles (board.is_solid). Each needs the dragon and something
 ## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
+	if game_over:
+		return
+
+	if not run_started:
+		return
+
+	var previous_tail = dragon.body.back()
 	dragon.tick()
+
+	var head = dragon.body.front()
+
+	if board.is_solid(head):
+		game_over = true
+		return
+
+	for i in range(1, dragon.body.size()):
+		if dragon.body[i] == head:
+			if head == previous_tail:
+				continue
+			game_over = true
+			return
+
 	eatfood()
+
+
+func restart() -> void:
+	game_over = false
+	run_started = false
+	score = 0
+	dragon = Dragon.new(board.size)
+	var empty_cell = findempty()
+	food = Food.new(empty_cell)
