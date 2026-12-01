@@ -6,11 +6,38 @@ extends RefCounted
 
 var board: Board
 var dragon: Dragon
+var food: Food
+
+var random = RandomNumberGenerator.new()
+var score = 0
 
 
 func _init(grid_size: Vector2i) -> void:
+	score = 0
+	random.seed = 10
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
+	var empty_cell = findempty()
+	food = Food.new(empty_cell)
+
+
+func findempty() -> Vector2i:
+	var candidates: Array[Vector2i] = []
+	var curr: Vector2i
+	for i in board.size.x:
+		for j in board.size.y:
+			curr = Vector2i(i, j)
+			if not board.is_solid(curr) and not dragon.body.has(curr):
+				candidates.append(curr)
+	return candidates[random.randi_range(0, candidates.size() - 1)]
+
+
+func eatfood() -> void:
+	if dragon.body[0] == (food.cell):
+		dragon.grow()
+		score += 1
+		var empty_cell = findempty()
+		food = Food.new(empty_cell)
 
 
 ## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
@@ -18,3 +45,4 @@ func _init(grid_size: Vector2i) -> void:
 ## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
 	dragon.tick()
+	eatfood()

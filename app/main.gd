@@ -15,14 +15,25 @@ const DIRECTIONS := {
 var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
+var food_instance: MeshInstance3D
 var camera := Camera3D.new()
 var _clock := 0.0
+var scoreboard: Label
 
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
+	food_instance = MeshInstance3D.new()
+	add_child(food_instance)
+	var canvas = CanvasLayer.new()
+	scoreboard = Label.new()
+	scoreboard.text = "Score: %d" % session.score
+	scoreboard.position = Vector2(16, 16)
+	canvas.add_child(scoreboard)
+	add_child(canvas)
 	_build_stage()
 	_draw_dragon()
+	_draw_food()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -37,7 +48,9 @@ func _process(delta: float) -> void:
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
 		session.tick()
+		scoreboard.text = "Score: %d" % session.score
 		_draw_dragon()
+		_draw_food()
 	_follow(delta)
 
 
@@ -71,6 +84,11 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
+
+
+func _draw_food() -> void:
+	food_instance.mesh = meshes["food"]
+	food_instance.position = _center(session.food.cell)
 
 
 func _center(cell: Vector2i) -> Vector3:

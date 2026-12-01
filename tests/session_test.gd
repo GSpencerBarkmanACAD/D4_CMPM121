@@ -11,3 +11,9 @@ func test_the_dragon_starts_on_open_floor_inside_a_wall() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	assert_true(session.board.is_solid(Vector2i(0, 0)))
 	assert_true(not session.board.is_solid(session.dragon.body[0]))
+
+
+func test_the_food_is_not_in_the_dragon() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	assert_true(not session.board.is_solid(session.food.cell))
+	assert_true(not session.dragon.body.has(session.food.cell))

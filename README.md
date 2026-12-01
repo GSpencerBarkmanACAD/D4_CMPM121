@@ -1,8 +1,15 @@
 # D4 dev starter (proof of concept)
 
 A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
+habits as D3. The WIENER DOG moves and turns; food, growth, and collisions are yours to add,
 in `core/session.gd`.
+
+# TARGET
+
+Our game is about a wiener dog eating hotdogs to grow longer :D
+Our dog will live in a city, or perhaps a nice grassy field, and should feel silly.
+
+# starter
 
 | You want to | Run | What happens |
 | --- | --- | --- |
