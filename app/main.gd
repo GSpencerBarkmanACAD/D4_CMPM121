@@ -19,10 +19,10 @@ var food_instance: MeshInstance3D
 var camera := Camera3D.new()
 var scoreboard: Label
 var end_score: Label
-var _clock := 0.0
 var eat_sound: AudioStreamPlayer
 var wall_hit_sound: AudioStreamPlayer
 var self_hit_sound: AudioStreamPlayer
+var _clock := 0.0
 
 
 func _ready() -> void:

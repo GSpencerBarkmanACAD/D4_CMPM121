@@ -4,6 +4,10 @@
 class_name Session
 extends RefCounted
 
+signal food_eaten
+signal wall_hit
+signal self_hit
+
 var board: Board
 var dragon: Dragon
 var food: Food
@@ -13,9 +17,6 @@ var score = 0
 
 var game_over := false
 var run_started := false
-signal food_eaten
-signal wall_hit
-signal self_hit
 
 
 func _init(grid_size: Vector2i) -> void:
