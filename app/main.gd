@@ -12,6 +12,8 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
+const ReplayScript = preload("res://core/replay.gd")
+
 var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
@@ -26,6 +28,8 @@ var _clock := 0.0
 
 
 func _ready() -> void:
+	var loaded_replay = ReplayScript.load_replay("user://replay.json")
+	print(loaded_replay)
 	meshes = Stage.load_kit()
 	food_instance = MeshInstance3D.new()
 	add_child(food_instance)
@@ -79,7 +83,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				session.restart()
 				end_score.text = ""
 				scoreboard.text = "Score: 0"
-			session.dragon.turn(DIRECTIONS[action])
+			if session.dragon.turn(DIRECTIONS[action]):
+				session.replay.turns.append(DIRECTIONS[action])
 			session.run_started = true
 
 

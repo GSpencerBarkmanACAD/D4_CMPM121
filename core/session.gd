@@ -8,6 +8,11 @@ signal food_eaten
 signal wall_hit
 signal self_hit
 
+const ReplayScript = preload("res://core/replay.gd")
+
+const DEFAULT_SEED := 10
+const DEFAULT_LEVEL := "level_1"
+
 var board: Board
 var dragon: Dragon
 var food: Food
@@ -18,10 +23,20 @@ var score = 0
 var game_over := false
 var run_started := false
 
+var seed_value: int
+var level_name: String
 
-func _init(grid_size: Vector2i) -> void:
+var replay: RefCounted
+
+
+func _init(
+	grid_size: Vector2i, cur_seed: int = DEFAULT_SEED, cur_level: String = DEFAULT_LEVEL
+) -> void:
 	score = 0
-	random.seed = 10
+	seed_value = cur_seed
+	level_name = cur_level
+	random.seed = seed_value
+	replay = ReplayScript.new(seed_value, level_name)
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
 	var empty_cell = findempty()
@@ -66,6 +81,7 @@ func tick() -> void:
 	if board.is_solid(head):
 		wall_hit.emit()
 		game_over = true
+		replay.save("user://replay.json")
 		return
 
 	for i in range(1, dragon.body.size()):
@@ -74,12 +90,14 @@ func tick() -> void:
 				continue
 			self_hit.emit()
 			game_over = true
+			replay.save("user://replay.json")
 			return
 
 	eatfood()
 
 
 func restart() -> void:
+	replay = ReplayScript.new(seed_value, level_name)
 	game_over = false
 	run_started = false
 	score = 0
