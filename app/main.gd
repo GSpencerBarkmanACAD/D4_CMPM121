@@ -20,6 +20,9 @@ var camera := Camera3D.new()
 var scoreboard: Label
 var end_score: Label
 var _clock := 0.0
+var eat_sound: AudioStreamPlayer
+var wall_hit_sound: AudioStreamPlayer
+var self_hit_sound: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -39,9 +42,33 @@ func _ready() -> void:
 	end_score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	end_score.add_theme_font_size_override("font_size", 32)
 	canvas.add_child(end_score)
+	eat_sound = AudioStreamPlayer.new()
+	eat_sound.stream = load("res://sfx/eat.wav")
+	add_child(eat_sound)
+	session.food_eaten.connect(_on_food_eaten)
+	wall_hit_sound = AudioStreamPlayer.new()
+	wall_hit_sound.stream = load("res://sfx/die.wav")
+	add_child(wall_hit_sound)
+	session.wall_hit.connect(_on_wall_hit)
+	self_hit_sound = AudioStreamPlayer.new()
+	self_hit_sound.stream = load("res://sfx/ping.wav")
+	add_child(self_hit_sound)
+	session.self_hit.connect(_on_self_hit)
 	_build_stage()
 	_draw_dragon()
 	_draw_food()
+
+
+func _on_food_eaten():
+	eat_sound.play()
+
+
+func _on_wall_hit():
+	wall_hit_sound.play()
+
+
+func _on_self_hit():
+	self_hit_sound.play()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.

@@ -8,6 +8,7 @@ in `core/session.gd`.
 
 Our game is about a wiener dog eating hotdogs to grow longer :D
 Our dog will live in a city, or perhaps a nice grassy field, and should feel silly.
+Two menu items: sound as code & replays
 
 # starter
 

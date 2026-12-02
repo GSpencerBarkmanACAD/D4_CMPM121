@@ -13,6 +13,9 @@ var score = 0
 
 var game_over := false
 var run_started := false
+signal food_eaten
+signal wall_hit
+signal self_hit
 
 
 func _init(grid_size: Vector2i) -> void:
@@ -38,6 +41,7 @@ func findempty() -> Vector2i:
 func eatfood() -> void:
 	if dragon.body[0] == (food.cell):
 		dragon.grow()
+		food_eaten.emit()
 		score += 1
 		var empty_cell = findempty()
 		food = Food.new(empty_cell)
@@ -59,6 +63,7 @@ func tick() -> void:
 	var head = dragon.body.front()
 
 	if board.is_solid(head):
+		wall_hit.emit()
 		game_over = true
 		return
 
@@ -66,6 +71,7 @@ func tick() -> void:
 		if dragon.body[i] == head:
 			if head == previous_tail:
 				continue
+			self_hit.emit()
 			game_over = true
 			return
 
