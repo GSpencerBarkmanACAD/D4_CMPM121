@@ -4,11 +4,40 @@ extends RefCounted
 var seed_value: int
 var level_name: String
 var turns: Array = []
+var current_tick: int = 0
+
+var playback_queue: int = 0
+var is_playing: bool = false
 
 
 func _init(cur_seed: int, cur_level: String) -> void:
 	seed_value = cur_seed
 	level_name = cur_level
+
+
+func record_turn(tick: int, direction: Vector2i) -> void:
+	turns.append({"tick": tick, "direction": [direction.x, direction.y]})
+
+
+func play_current_tick(tick: int, dragon: Dragon) -> void:
+	if not is_playing:
+		return
+
+	while playback_queue < turns.size():
+		var turn = turns[playback_queue]
+
+		if turn["tick"] > tick:
+			break
+
+		var direction = turn["direction"]
+		dragon.turn(Vector2i(direction[0], direction[1]))
+		playback_queue += 1
+
+
+func start_playback() -> void:
+	playback_queue = 0
+	current_tick = 0
+	is_playing = true
 
 
 func replay_to_dict() -> Dictionary:

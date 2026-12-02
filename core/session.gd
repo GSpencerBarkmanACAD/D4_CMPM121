@@ -26,7 +26,7 @@ var run_started := false
 var seed_value: int
 var level_name: String
 
-var replay: RefCounted
+var replay: Replay
 
 
 func _init(
@@ -81,7 +81,7 @@ func tick() -> void:
 	if board.is_solid(head):
 		wall_hit.emit()
 		game_over = true
-		replay.save("user://replay.json")
+		print(replay.save("user://replay.json"))
 		return
 
 	for i in range(1, dragon.body.size()):
@@ -90,7 +90,7 @@ func tick() -> void:
 				continue
 			self_hit.emit()
 			game_over = true
-			replay.save("user://replay.json")
+			print(replay.save("user://replay.json"))
 			return
 
 	eatfood()

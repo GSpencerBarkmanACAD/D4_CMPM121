@@ -2,6 +2,8 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
+const ReplayScript = preload("res://core/replay.gd")
+
 const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
@@ -12,9 +14,8 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-const ReplayScript = preload("res://core/replay.gd")
-
 var session := Session.new(GRID)
+var replaying: bool = false
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var food_instance: MeshInstance3D
@@ -28,8 +29,6 @@ var _clock := 0.0
 
 
 func _ready() -> void:
-	var loaded_replay = ReplayScript.load_replay("user://replay.json")
-	print(loaded_replay)
 	meshes = Stage.load_kit()
 	food_instance = MeshInstance3D.new()
 	add_child(food_instance)
@@ -62,7 +61,6 @@ func _ready() -> void:
 	_draw_dragon()
 	_draw_food()
 
-
 func _on_food_eaten():
 	eat_sound.play()
 
@@ -77,6 +75,25 @@ func _on_self_hit():
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if replaying:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_R and session.game_over:
+			var replay_data = ReplayScript.load_replay("user://replay.json")
+
+			if not replay_data.is_empty():
+				session = Session.new(GRID, int(replay_data["seed"]), replay_data["level"])
+				session.replay.turns = replay_data["turns"]
+				session.replay.start_playback()
+
+				replaying = true
+
+				session.run_started = true
+				_clock = 0.0
+
+				end_score.test = ""
+				scoreboard.text = "Score: 0"
+			return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			if session.game_over:
@@ -84,7 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				end_score.text = ""
 				scoreboard.text = "Score: 0"
 			if session.dragon.turn(DIRECTIONS[action]):
-				session.replay.turns.append(DIRECTIONS[action])
+				session.replay.record_turn(session.replay.current_tick, DIRECTIONS[action])
 			session.run_started = true
 
 
@@ -92,7 +109,13 @@ func _process(delta: float) -> void:
 	_clock += delta
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
-		session.tick()
+		if session.run_started and not session.game_over:
+			if replaying:
+				session.replay.play_current_tick(session.replay.current_tick, session.dragon)
+
+			session.tick()
+			session.replay.current_tick += 1
+
 		scoreboard.text = "Score: %d" % session.score
 
 		if session.game_over:
