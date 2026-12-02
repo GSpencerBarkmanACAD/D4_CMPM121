@@ -61,6 +61,7 @@ func _ready() -> void:
 	_draw_dragon()
 	_draw_food()
 
+
 func _on_food_eaten():
 	eat_sound.play()
 
@@ -75,7 +76,7 @@ func _on_self_hit():
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
-	if replaying:
+	if replaying and not session.game_over:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_R and session.game_over:
@@ -91,13 +92,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				session.run_started = true
 				_clock = 0.0
 
-				end_score.test = ""
+				end_score.text = ""
 				scoreboard.text = "Score: 0"
 			return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			if session.game_over:
 				session.restart()
+				replaying = false
 				end_score.text = ""
 				scoreboard.text = "Score: 0"
 			if session.dragon.turn(DIRECTIONS[action]):
@@ -118,11 +120,26 @@ func _process(delta: float) -> void:
 
 		scoreboard.text = "Score: %d" % session.score
 
-		if session.game_over:
+		if replaying and not session.game_over:
 			scoreboard.text = ""
-			end_score.text = (
-				"Game Over!\nFinal Score: %d\nPress an Arrow Key to Try Again" % session.score
-			)
+			end_score.text = "REPLAYING"
+
+		elif session.game_over and session.run_started:
+			scoreboard.text = ""
+			if replaying:
+				end_score.text = (
+					"Replay Finished!\nFinal Score: %d\nPress an Arrow Key to Try Again"
+					% session.score
+				)
+			else:
+				end_score.text = (
+					"Game Over!\nFinal Score: %d\nPress R to Replay\nPress an Arrow Key to Try Again"
+					% session.score
+				)
+
+		else:
+			end_score.text = ""
+
 		_draw_dragon()
 		_draw_food()
 	_follow(delta)
