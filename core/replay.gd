@@ -4,6 +4,9 @@ extends RefCounted
 var seed_value: int
 var level_name: String
 var turns: Array = []
+var food_locations: Array = []
+var food_queue: int = 0
+
 var current_tick: int = 0
 
 var playback_queue: int = 0
@@ -36,12 +39,15 @@ func play_current_tick(tick: int, dragon: Dragon) -> void:
 
 func start_playback() -> void:
 	playback_queue = 0
+	food_queue = 1
 	current_tick = 0
 	is_playing = true
 
 
 func replay_to_dict() -> Dictionary:
-	return {"seed": seed_value, "level": level_name, "turns": turns}
+	return {
+		"seed": seed_value, "level": level_name, "turns": turns, "food_locations": food_locations
+	}
 
 
 func to_json() -> String:

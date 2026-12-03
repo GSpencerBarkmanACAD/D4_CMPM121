@@ -40,6 +40,7 @@ func _init(
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
 	var empty_cell = findempty()
+	replay.food_locations.append([empty_cell.x, empty_cell.y])
 	food = Food.new(empty_cell)
 
 
@@ -59,7 +60,17 @@ func eatfood() -> void:
 		dragon.grow()
 		food_eaten.emit()
 		score += 1
-		var empty_cell = findempty()
+
+		var empty_cell: Vector2i
+
+		if replay.is_playing:
+			var position = replay.food_locations[replay.food_queue]
+			empty_cell = Vector2i(position[0], position[1])
+			replay.food_queue += 1
+		else:
+			empty_cell = findempty()
+			replay.food_locations.append([empty_cell.x, empty_cell.y])
+
 		food = Food.new(empty_cell)
 
 
@@ -81,7 +92,7 @@ func tick() -> void:
 	if board.is_solid(head):
 		wall_hit.emit()
 		game_over = true
-		print(replay.save("user://replay.json"))
+		replay.save("user://replay.json")
 		return
 
 	for i in range(1, dragon.body.size()):
@@ -90,7 +101,7 @@ func tick() -> void:
 				continue
 			self_hit.emit()
 			game_over = true
-			print(replay.save("user://replay.json"))
+			replay.save("user://replay.json")
 			return
 
 	eatfood()
@@ -103,4 +114,5 @@ func restart() -> void:
 	score = 0
 	dragon = Dragon.new(board.size)
 	var empty_cell = findempty()
+	replay.food_locations.append([empty_cell.x, empty_cell.y])
 	food = Food.new(empty_cell)

@@ -85,6 +85,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not replay_data.is_empty():
 				session = Session.new(GRID, int(replay_data["seed"]), replay_data["level"])
 				session.replay.turns = replay_data["turns"]
+				session.replay.food_locations = replay_data["food_locations"]
+
+				var first_food = replay_data["food_locations"][0]
+				session.food = Food.new(Vector2i(int(first_food[0]), int(first_food[1])))
+
 				session.replay.start_playback()
 
 				replaying = true
