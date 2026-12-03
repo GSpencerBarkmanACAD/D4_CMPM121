@@ -2,6 +2,8 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
+const ReplayScript = preload("res://core/replay.gd")
+
 const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
@@ -13,6 +15,7 @@ const DIRECTIONS := {
 }
 
 var session := Session.new(GRID)
+var replaying: bool = false
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var food_instance: MeshInstance3D
@@ -73,13 +76,39 @@ func _on_self_hit():
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if replaying and not session.game_over:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_R and session.game_over:
+			var replay_data = ReplayScript.load_replay("user://replay.json")
+
+			if not replay_data.is_empty():
+				session = Session.new(GRID, int(replay_data["seed"]), replay_data["level"])
+				session.replay.turns = replay_data["turns"]
+				session.replay.food_locations = replay_data["food_locations"]
+
+				var first_food = replay_data["food_locations"][0]
+				session.food = Food.new(Vector2i(int(first_food[0]), int(first_food[1])))
+
+				session.replay.start_playback()
+
+				replaying = true
+
+				session.run_started = true
+				_clock = 0.0
+
+				end_score.text = ""
+				scoreboard.text = "Score: 0"
+			return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			if session.game_over:
 				session.restart()
+				replaying = false
 				end_score.text = ""
 				scoreboard.text = "Score: 0"
-			session.dragon.turn(DIRECTIONS[action])
+			if session.dragon.turn(DIRECTIONS[action]):
+				session.replay.record_turn(session.replay.current_tick, DIRECTIONS[action])
 			session.run_started = true
 
 
@@ -87,14 +116,35 @@ func _process(delta: float) -> void:
 	_clock += delta
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
-		session.tick()
+		if session.run_started and not session.game_over:
+			if replaying:
+				session.replay.play_current_tick(session.replay.current_tick, session.dragon)
+
+			session.tick()
+			session.replay.current_tick += 1
+
 		scoreboard.text = "Score: %d" % session.score
 
-		if session.game_over:
+		if replaying and not session.game_over:
 			scoreboard.text = ""
-			end_score.text = (
-				"Game Over!\nFinal Score: %d\nPress an Arrow Key to Try Again" % session.score
-			)
+			end_score.text = "REPLAYING"
+
+		elif session.game_over and session.run_started:
+			scoreboard.text = ""
+			if replaying:
+				end_score.text = (
+					"Replay Finished!\nFinal Score: %d\nPress an Arrow Key to Try Again"
+					% session.score
+				)
+			else:
+				end_score.text = (
+					"Game Over!\nFinal Score: %d\nPress R to Replay\nPress an Arrow Key to Try Again"
+					% session.score
+				)
+
+		else:
+			end_score.text = ""
+
 		_draw_dragon()
 		_draw_food()
 	_follow(delta)
