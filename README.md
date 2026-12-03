@@ -10,6 +10,16 @@ Our game is about a wiener dog eating hotdogs to grow longer :D
 Our dog will live in a city, or perhaps a nice grassy field, and should feel silly.
 Two menu items: sound as code & replays
 
+CREATED BY: Rayden Lieu & Spencer Barkman
+
+LINK TO GAME: https://GSpencerBarkmanACAD.github.io/D4_CMPM121
+
+HOW TO PLAY: Use arrow keys to control the daschund, avoid running into the walls or your own body. Collect hotdogs around the map to grow longer.
+
+HOW TO RUN IT: Go to the LINK TO GAME! If copying the repository, run the following: `deno task setup` -> `deno task art` -> `deno task build` -> `deno task dev`
+
+HOW TO ADD A TILE KIND: Go to build_art.py and make another build function, and create a voxel tile (instructions are written in build_art.py). Then add that function to the TILES dictionary.
+
 # starter
 
 | You want to | Run | What happens |
