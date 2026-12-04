@@ -35,6 +35,9 @@ func _ready() -> void:
 	var canvas = CanvasLayer.new()
 	scoreboard = Label.new()
 	scoreboard.text = "Score: %d" % session.score
+	scoreboard.add_theme_font_size_override("font_size", 64)
+	scoreboard.add_theme_color_override("font_outline_color", Color.BLACK)
+	scoreboard.add_theme_constant_override("outline_size", 10)
 	scoreboard.position = Vector2(16, 16)
 	canvas.add_child(scoreboard)
 	add_child(canvas)
@@ -43,7 +46,9 @@ func _ready() -> void:
 	end_score.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	end_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	end_score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	end_score.add_theme_font_size_override("font_size", 32)
+	end_score.add_theme_font_size_override("font_size", 64)
+	end_score.add_theme_color_override("font_outline_color", Color.BLACK)
+	end_score.add_theme_constant_override("outline_size", 10)
 	canvas.add_child(end_score)
 	eat_sound = AudioStreamPlayer.new()
 	eat_sound.stream = load("res://sfx/eat.wav")
