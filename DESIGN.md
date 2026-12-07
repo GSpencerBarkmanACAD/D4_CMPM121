@@ -29,6 +29,11 @@ already here from the starter; keep them accurate as you change things.
 | tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
+| replay | a demonstration of the exact previous moves made by the player | `Replay` in `core/replay.gd` |
+| seed | a number used to recreate the same random game conditions | `seed_value` in `core/replay.gd` |
+| turn | the recorded movement direction chosen by the player | `turns` in `core/replay.gd` |
+| playback | the state of playing back the recorded movements at their original ticks | `start_playback()`, `play_current_tick()` in `core/replay.gd` |
+| current tick | the current game step during replay | `current_tick` in `core/replay.gd` |
 | _word_ | _meaning_ | _where_ |
 
 ## Where things live
@@ -36,6 +41,8 @@ already here from the starter; keep them accurate as you change things.
 _Where do the rules live, where does drawing happen, and how does an event get from
 one to the other in your project?_
 The rules for our game exist in the core folder. Each "thing" we have in our game has its rules laid out in its core file, such as board.gd, dragon.gd, food.gd, kit.gd, and `session.gd`.
+The replay system in core as well, in `replay.gd`, where player movements and food locations are recorded.
+The tests/ folder contains tests for our core game logic, helping us verify that the rules work correctly without running the full game.
 Construction happens in both `build_art.py` and `build_sfx.py`. They're constructor files for both the art/visual portion and the audio portion, and the actual drawing itself happens in `app/main.gd` and `app/stage.gd`.
 An event gets from one file to another through importing and signals. This is especially present in our sfx logic, where the signal from an event happening in `core/session.gd` travels to `app/main.gd` to actually play the sfx.
 
@@ -48,6 +55,12 @@ In order to make a new tile, you would have to access two files: `core/board.gd`
 _Each pattern you used on purpose, where it is, and what it made easier (or harder).
 Where a SOLID principle explains why it helped (for example, open/closed: a new tile
 kind or powerup is added, not edited in), say which one._
+
+Separation of Concerns: The core/ folder handles mechanics like movement, collisions, and food, while app/ handles input, visuals, and sound. The tests/ folder tests the core logic without needing to run the full game. This supports the Single Responsibility Principle (SRP) by giving each part of the project a focused job.
+
+Observer Pattern: core/session.gd emits signals when food is eaten or the dragon hits a wall or itself, and app/main.gd listens to play the correct sound effects. This supports the Open/Closed Principle (OCP) because we can add new listeners without changing the existing session logic.
+
+Command Pattern: We use a command-log approach for our replay system. core/replay.gd records the player's directions and the ticks when they were chosen. During playback, play_current_tick() sends those directions to the dragon at the correct times. We also save the random seed and food locations to recreate the same game conditions. This supports the Single Responsibility Principle (SRP) because the replay system manages recording and playback, while the dragon remains responsible for its own movement.
 
 ## One idea we carried over
 
